@@ -419,4 +419,34 @@ final class CalendarModelTest extends TestCase
 
         self::assertCount(5, $months[0]->weeks);
     }
+
+    private function hidingModel(string $now): CalendarModel
+    {
+        return new CalendarModel($this->et, $this->dt($now), new BuyLinkBuilder('https://x.test', 1), 0, [], ['available', 'limited'], false, '', false, true);
+    }
+
+    public function testPastDayRendersAsAPlainDateWhenHidingPastPerformances(): void
+    {
+        $month = $this->hidingModel('2026-12-14 10:00')->build($this->sampleRun(), $this->dt('2026-12-01'), $this->dt('2026-12-01'))[0];
+        $dec10 = $this->findDay($month, '2026-12-10');
+
+        self::assertNull($dec10->state);
+        self::assertFalse($dec10->hasPerformances());
+    }
+
+    public function testTodaysMatineeDropsOnceItStartsWhileTheEveningStays(): void
+    {
+        $month = $this->hidingModel('2026-12-16 14:00')->build($this->sampleRun(), $this->dt('2026-12-01'), $this->dt('2026-12-01'))[0];
+        $dec16 = $this->findDay($month, '2026-12-16');
+
+        self::assertSame([4], array_column($dec16->performances, 'id'));
+        self::assertTrue($dec16->isInteractive());
+    }
+
+    public function testPastPerformancesStayGrayedByDefault(): void
+    {
+        $month = $this->model()->build($this->sampleRun(), $this->dt('2026-12-01'), $this->dt('2026-12-01'))[0];
+
+        self::assertTrue($this->findDay($month, '2026-12-10')->hasPerformances());
+    }
 }

@@ -91,6 +91,7 @@ final class TodayTixCalendarService
             (bool) ($config['show_price'] ?? false),
             (string) ($config['time_format'] ?? ''),
             (bool) ($config['trim_leading_weeks'] ?? false),
+            (bool) ($config['hide_past_performances'] ?? false),
         );
 
         [$start, $end] = $this->renderRange($config, $run, $timezone);
@@ -472,6 +473,9 @@ final class TodayTixCalendarService
             // performance (a run opening on the 27th shows its last two rows, not
             // three empty ones above them). Off by default; later months are untouched.
             'trim_leading_weeks' => false,
+            // Remove each performance from the calendar once its start time passes,
+            // rather than graying out the whole day at midnight. Off by default.
+            'hide_past_performances' => false,
             // Performances known to exist but that will never appear in the live
             // feed — typically an early run that sold out before we started polling,
             // so no TodayTix id was ever captured for them. Each entry is a local

@@ -37,6 +37,12 @@ final class CalendarModel
      *                                               first performance, so a run that
      *                                               opens late in a month doesn't
      *                                               render rows of empty dates.
+     * @param bool                 $hidePastPerformances Drop each performance from its
+     *                                                   day once its start time is
+     *                                                   reached, instead of rendering
+     *                                                   the day grayed out. A day whose
+     *                                                   performances have all passed
+     *                                                   renders as a plain date.
      */
     public function __construct(
         private readonly DateTimeZone $timezone,
@@ -48,6 +54,7 @@ final class CalendarModel
         private readonly bool $showPrice = true,
         private readonly string $timeFormat = '',
         private readonly bool $trimLeadingWeeks = false,
+        private readonly bool $hidePastPerformances = false,
     ) {}
 
     /**
@@ -246,6 +253,9 @@ final class CalendarModel
      */
     private function summarize(array $showtimes, bool $isPast): array
     {
+        if ($this->hidePastPerformances) {
+            $showtimes = array_values(array_filter($showtimes, fn (Showtime $s): bool => $s->datetime > $this->now));
+        }
         if ($showtimes === []) {
             return [null, []];
         }
